@@ -7,285 +7,233 @@
 <style>
 .viz-root {
   color-scheme: light;
-  --surface-0: #f6f6f4; --surface-1: #ffffff; --line: #e4e4e0; --grid: #ececea;
-  --text-primary: #191919; --text-secondary: #666666; --text-muted: #8a8a85;
+  --bg: #f6f6f4; --card: #ffffff; --tile: #fafaf8; --line: #e4e4e0; --grid: #ececea;
+  --ink: #191919; --ink2: #666666; --ink3: #8a8a85;
   --c-A: #257de0; --c-B: #f47230; --c-C: #00b894; --c-D: #f2a600; --c-E: #ee7fac;
-  --good: #0a7d29; --bad: #c62828;
+  --accent: #257de0; --good: #0a7d29; --good-bg: #e8f5ec; --bad: #c62828; --bad-bg: #fdecec;
 }
 @media (prefers-color-scheme: dark) {
   :root:where(:not([data-theme="light"])) .viz-root {
     color-scheme: dark;
-    --surface-0: #121212; --surface-1: #191919; --line: #2c2c2c; --grid: #262626;
-    --text-primary: #efefef; --text-secondary: #9c9c9c; --text-muted: #7a7a7a;
+    --bg: #121212; --card: #191919; --tile: #202020; --line: #2e2e2e; --grid: #262626;
+    --ink: #efefef; --ink2: #9c9c9c; --ink3: #7a7a7a;
     --c-A: #338ced; --c-B: #e76624; --c-C: #00a888; --c-D: #d28e05; --c-E: #e24d8b;
-    --good: #3fbf62; --bad: #ef6b6b;
+    --accent: #338ced; --good: #3fbf62; --good-bg: #183323; --bad: #ef6b6b; --bad-bg: #3a1c1c;
   }
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
-.viz-root { background: var(--surface-0); color: var(--text-primary); min-height: 100vh;
-  font: 14px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; padding: 28px 32px 48px; }
-.wrap { max-width: 1180px; margin: 0 auto; }
-h1 { font-size: 24px; margin: 0 0 4px; letter-spacing: -0.02em; }
-.sub { color: var(--text-secondary); font-size: 13px; }
-.filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 18px; }
-.chip { border: 1px solid var(--line); background: var(--surface-1); color: var(--text-primary); border-radius: 999px;
-  padding: 6px 14px; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
-.chip[aria-pressed="true"] { border-color: var(--text-primary); font-weight: 600; }
-.dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex: none; }
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 12px; }
-.tile { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
-.tile .k { color: var(--text-secondary); font-size: 12.5px; }
-.tile .v { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
-.tile .d { font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.up { color: var(--good); } .down { color: var(--bad); }
-.cos { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 12px; margin-top: 12px; }
-.co { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; border-left-width: 5px; display: flex; flex-direction: column; }
-.co .n { font-weight: 700; cursor: pointer; } .co .n:hover { text-decoration: underline; }
-.ptabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
-.ptab { border: 1px solid var(--line); background: transparent; color: var(--text-secondary); border-radius: 6px; padding: 2px 8px; font: inherit; font-size: 11.5px; cursor: pointer; }
-.ptab span { color: var(--text-muted); } .ptab[aria-pressed="true"] { color: var(--text-primary); border-color: var(--text-primary); font-weight: 600; }
-.colist { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12.5px; max-height: 210px; overflow-y: auto; }
-.colist li { padding: 5px 0; border-bottom: 1px dashed var(--line); display: flex; flex-direction: column; }
-.colist li:last-child { border-bottom: 0; } .colist a { color: var(--text-primary); text-decoration: none; } .colist a:hover { text-decoration: underline; }
-.meta { color: var(--text-secondary); font-size: 11.5px; font-variant-numeric: tabular-nums; } .co .s { color: var(--text-secondary); font-size: 12px; }
-.co .row { display: flex; justify-content: space-between; font-size: 13px; margin-top: 6px; font-variant-numeric: tabular-nums; }
-.panel { background: var(--surface-1); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-top: 16px; }
-.panel h2 { font-size: 15px; margin: 0 0 2px; }
-.panel .hint { color: var(--text-secondary); font-size: 12.5px; margin-bottom: 10px; }
-.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); margin-bottom: 6px; }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
-.empty { color: var(--text-secondary); padding: 26px 0; text-align: center; font-size: 13px; }
-svg text { fill: var(--text-secondary); font-size: 11.5px; font-family: inherit; }
-svg .val { fill: var(--text-primary); font-size: 11.5px; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; }
-th, td { padding: 8px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
-th { color: var(--text-secondary); font-weight: 600; font-size: 12px; white-space: nowrap; }
+.viz-root { background: var(--bg); color: var(--ink); min-height: 100vh;
+  font: 14px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; padding: 28px 24px 56px; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.02em; }
+.sub { color: var(--ink2); font-size: 13.5px; }
+nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 16px; }
+nav a { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 5px 12px;
+  font-size: 12.5px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+nav a:hover { border-color: var(--ink2); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.t { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.card .t { background: var(--tile); }
+.t .k { color: var(--ink2); font-size: 12.5px; }
+.t .v { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.t .s { color: var(--ink2); font-size: 11.5px; margin-top: 2px; }
+.up { color: var(--good); }
+h3.sec { margin: 22px 0 8px; font-size: 14px; color: var(--ink2); font-weight: 600; }
+.sched { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.sc { background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px; padding: 12px 14px; }
+.sc .dd { font-weight: 700; font-size: 17px; } .sc .dt { color: var(--ink2); font-size: 12px; } .sc .tt { font-weight: 600; margin-top: 4px; } .sc .ds { color: var(--ink2); font-size: 12.5px; }
+.sc.past { opacity: .55; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(480px, 1fr)); gap: 16px; margin-top: 18px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; scroll-margin-top: 12px; }
+.card.wide { grid-column: 1 / -1; }
+.cohead { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+.colabel { font-size: 12px; letter-spacing: .06em; color: var(--ink2); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.card h2 { margin: 2px 0 4px; font-size: 19px; letter-spacing: -0.01em; }
+.desc { color: var(--ink2); font-size: 13px; }
+.badge { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.badge.ok { color: var(--good); background: var(--good-bg); border-color: transparent; }
+.where { font-size: 12.5px; color: var(--ink2); margin: 8px 0 12px; }
+.where b { color: var(--ink); font-weight: 600; }
+.chart { margin-top: 6px; }
+svg text { fill: var(--ink2); font-size: 10.5px; font-family: inherit; }
+.note { color: var(--ink2); font-size: 12.5px; margin-top: 4px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; }
+.tabs button { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 999px; padding: 5px 12px;
+  font: inherit; font-size: 13px; cursor: pointer; }
+.tabs button span { color: var(--ink3); font-size: 11.5px; margin-left: 4px; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+.tabs button[aria-selected="true"] span { color: #ffffffcc; }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 12px; }
+th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th { color: var(--ink2); font-weight: 600; font-size: 12px; white-space: nowrap; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-td a { color: inherit; }
-.tag { font-size: 11px; color: var(--text-secondary); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; white-space: nowrap; }
-.notes { color: var(--text-secondary); font-size: 12.5px; margin: 6px 0 0; padding-left: 18px; }
-#tip { position: fixed; pointer-events: none; background: var(--surface-1); color: var(--text-primary); border: 1px solid var(--line);
-  border-radius: 8px; padding: 7px 10px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; max-width: 280px; }
-.foot { color: var(--text-muted); font-size: 12px; margin-top: 18px; }
+td a { color: var(--accent); }
+.ls { font-size: 11.5px; border-radius: 999px; padding: 1px 8px; white-space: nowrap; display: inline-block; border: 1px solid var(--line); color: var(--ink2); }
+.ls.ok { color: var(--good); background: var(--good-bg); border-color: transparent; }
+.ls.fail { color: var(--bad); background: var(--bad-bg); border-color: transparent; }
+.empty { color: var(--ink2); font-size: 13px; padding: 10px 0; }
+details { margin-top: 10px; font-size: 12.5px; color: var(--ink2); } details summary { cursor: pointer; }
+#tip { position: fixed; pointer-events: none; background: var(--card); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 9px; font-size: 12.5px; box-shadow: 0 4px 14px rgba(0,0,0,.12); display: none; z-index: 10; }
+.foot { color: var(--ink3); font-size: 12px; margin-top: 18px; }
+.scroll { overflow-x: auto; }
+@media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
 <div class="viz-root"><div class="wrap">
   <h1>1인회사 실적 대시보드</h1>
   <div class="sub" id="sub"></div>
-  <div class="filters" id="filters" role="group" aria-label="회사 선택"></div>
-  <div class="filters" id="pfilters" role="group" aria-label="플랫폼 선택" style="margin-top:-8px"></div>
-  <div class="kpis" id="kpis"></div>
-  <div class="cos" id="cos"></div>
-  <div class="panel">
-    <h2>어디에 게시했나</h2>
-    <div class="hint">회사별로 플랫폼마다 올린 상품·게시물 수입니다. 칸을 누르면 그 조합만 봅니다.</div>
-    <div style="overflow-x:auto"><table id="matrix"></table></div>
-    <h2 style="margin-top:16px">게시 기록</h2>
-    <div class="hint">최근에 올린 순서입니다.</div>
-    <div style="overflow-x:auto"><table id="timeline"></table></div>
-  </div>
-  <div class="panel">
-    <h2>하루에 새로 생긴 조회수</h2>
-    <div class="hint">전날 누적 대비 늘어난 조회수를 회사별로 더한 값입니다.</div>
-    <div class="legend" id="trendLegend"></div>
-    <div id="trend"></div>
-  </div>
-  <div class="panel">
-    <h2>상품별 누적 조회수</h2>
-    <div class="hint">판매 상품과 무료 샘플만 표시합니다. 막대 색은 회사입니다.</div>
-    <div id="bars"></div>
-  </div>
-  <div class="panel">
-    <h2>전체 목록</h2>
-    <div class="hint">— 는 아직 수집하지 못한 값입니다. 괄호 안은 전날 대비 변화입니다.</div>
-    <div style="overflow-x:auto"><table id="tbl"></table></div>
-    <ul class="notes" id="notes"></ul>
-  </div>
-  <div class="foot" id="foot"></div>
+  <nav id="nav"></nav>
+  <div class="tiles" id="kpis"></div>
+  <h3 class="sec">판단 일정</h3>
+  <div class="sched" id="sched"></div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">조회·판매·다운로드는 각 플랫폼 판매자 화면의 누적 숫자입니다(읽기 전용 수집). 스마트스토어 통계는 하루 늦게 반영되고, Pinterest는 일반 계정이라 핀별 통계가 없습니다. 원화와 달러는 서로 더하지 않습니다. 링크 "확인 생략"은 네이버·인스타가 자동 점검을 막아서입니다.</div>
 </div></div>
 <div id="tip"></div>
 <script>
-const D = {"generated": "2026-12-10 21:55", "companies": [{"key": "A", "name": "남는셈", "desc": "배달·카페 사장님 엑셀 계산기", "chat": "남는셈"}, {"key": "B", "name": "Evenleaf", "desc": "생활·가계 스프레드시트", "chat": "Evenleaf"}, {"key": "C", "name": "Lootwell", "desc": "게임 에셋(아이콘·UI·폰트)", "chat": "Lootwell"}, {"key": "D", "name": "Onesolve", "desc": "논리 퍼즐 인쇄물", "chat": null}, {"key": "E", "name": "Malbit", "desc": "한국어 TOPIK 학습지", "chat": null}], "items": [{"id": "ss-13937292003", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "배달앱 수수료 계산기(쿠폰 실수령)", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13937292003", "since": "2026-12-09"}, {"id": "ss-13937306781", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "배달 메뉴 판매가 계산기", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13937306781", "since": "2026-12-09"}, {"id": "ss-13937325099", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "카페 음료 원가 계산기", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13937325099", "since": "2026-12-09"}, {"id": "ss-13939286410", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "자영업 월 손익계산서", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13939286410", "since": "2026-12-10"}, {"id": "gr-flfqdc", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Wedding Planner Spreadsheet", "price": 14, "cur": "USD", "url": "https://ingne.gumroad.com/l/flfqdc", "since": "2026-12-09"}, {"id": "gr-hzgxor", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Home Renovation Budget Tracker", "price": 9, "cur": "USD", "url": "https://ingne.gumroad.com/l/hzgxor", "since": "2026-12-09"}, {"id": "gr-avrhvw", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Reading Tracker 2027", "price": 6, "cur": "USD", "url": "https://ingne.gumroad.com/l/avrhvw", "since": "2026-12-09"}, {"id": "gr-pcnjmo", "co": "B", "platform": "Gumroad", "kind": "free", "name": "2027 Reading Challenge (무료)", "price": 0, "cur": "USD", "url": "https://ingne.gumroad.com/l/pcnjmo", "since": "2026-12-09"}, {"id": "gr-nxpcqr", "co": "B", "platform": "Gumroad", "kind": "free", "name": "Contractor Quote Comparison (무료)", "price": 0, "cur": "USD", "url": "https://ingne.gumroad.com/l/nxpcqr", "since": "2026-12-09"}, {"id": "gr-obose", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Seller & Creator Bookkeeping 2027", "price": 9, "cur": "USD", "url": "https://ingne.gumroad.com/l/obose", "since": "2026-12-10"}, {"id": "it-vol1", "co": "C", "platform": "itch.io", "kind": "product", "name": "RPG Item Icons Vol.1", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-rpg-item-icons-vol1", "since": "2026-12-09"}, {"id": "it-free", "co": "C", "platform": "itch.io", "kind": "free", "name": "RPG Icons Free Sample", "price": 0, "cur": "USD", "url": "https://ingne.itch.io/lootwell-rpg-icons-free-sample", "since": "2026-12-09"}, {"id": "it-vol2", "co": "C", "platform": "itch.io", "kind": "product", "name": "Skill & Spell Icons Vol.2", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-skill-spell-icons-vol2", "since": "2026-12-09"}, {"id": "it-vol3", "co": "C", "platform": "itch.io", "kind": "product", "name": "Status Effect Icons Vol.3", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-status-effect-icons-vol3", "since": "2026-12-09"}, {"id": "it-uikit", "co": "C", "platform": "itch.io", "kind": "product", "name": "Fantasy UI Kit Vol.1", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-fantasy-ui-kit-vol1", "since": "2026-12-09"}, {"id": "it-tallow-free", "co": "C", "platform": "itch.io", "kind": "free", "name": "Tallowick Pixel Font Free Sample", "price": 0, "cur": "USD", "url": "https://ingne.itch.io/lootwell-tallowick-pixel-font-free-sample", "since": "2026-12-10"}, {"id": "it-tallow", "co": "C", "platform": "itch.io", "kind": "product", "name": "Tallowick Pixel Font Family", "price": 3.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-tallowick-pixel-font-family", "since": "2026-12-10"}, {"id": "gr-aivqvn", "co": "D", "platform": "Gumroad", "kind": "product", "name": "Logic Grid Puzzles Vol.1", "price": 6.99, "cur": "USD", "url": "https://ingne.gumroad.com/l/aivqvn", "since": "2026-12-10"}, {"id": "gr-xtrlh", "co": "D", "platform": "Gumroad", "kind": "free", "name": "Logic Grid Free Sample", "price": 0, "cur": "USD", "url": "https://ingne.gumroad.com/l/xtrlh", "since": "2026-12-10"}, {"id": "ig-DgukPAemgHY", "co": "A", "platform": "Instagram", "kind": "post", "name": "캐러셀 ① 쿠폰 계산기", "price": null, "cur": null, "url": "https://www.instagram.com/0whiterabiit0/p/DgukPAemgHY/", "since": "2026-12-09"}, {"id": "ig-DgxFqCZkyDo", "co": "A", "platform": "Instagram", "kind": "post", "name": "캐러셀 ② 카페 원가", "price": null, "cur": null, "url": "https://www.instagram.com/0whiterabiit0/p/DgxFqCZkyDo/", "since": "2026-12-10"}, {"id": "pin-806285139586716842", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 Reading pin_01", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586716842/", "since": "2026-12-09"}, {"id": "pin-806285139586716844", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 Reno pin_01", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586716844/", "since": "2026-12-09"}, {"id": "pin-806285139586728916", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 상품1 pin_01", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586728916/", "since": "2026-12-10"}, {"id": "pin-806285139586728922", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 reno_s1", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586728922/", "since": "2026-12-10"}], "days": [{"date": "2026-12-10", "collectedAt": "2026-12-10 21:46", "notes": ["스마트스토어: 판매·방문 리포트가 2026-12-09까지만 집계됨(매일 9:30 갱신). 12-10 데이터는 반영 전. 상품별 조회수는 방문 리포트(상품 기준) 방문수 사용. 13937306781, 13937325099, 13939286410은 리포트에 행이 없어 0으로 기록(미집계 가능성).", "Gumroad: 상품별 조회수는 analytics 데이터(by_date) 합계, 8개 상품 모두 판매 0. 무료 상품 다운로드는 판매/다운로드 집계 0으로 기록(다운로드 표 \"Nothing yet\").", "itch.io: 프로젝트 총계 표(전체 기간) 기준. 유료 상품 결제 0, 매출 0.", "Instagram: @0whiterabiit0로 계정 전환해 인사이트 확인. 두 번째 게시물은 조회수·도달이 아직 \"--\"라 비움.", "Pinterest: ingne1234 계정이 일반 계정(비즈니스 아님)이라 분석 페이지 사용 불가, 핀별 노출·저장·클릭 읽을 수 없어 비움(핀 반응 하트 0만 확인)."], "m": {"ss-13937292003": {"id": "ss-13937292003", "views": 12, "sales": 0, "revenue": 0, "status": "집계 12-09 기준", "note": "스마트스토어 방문 리포트는 12-09까지 집계(매일 9:30 갱신); 판매 리포트에 결제 없음"}, "ss-13937306781": {"id": "ss-13937306781", "views": 0, "sales": 0, "revenue": 0, "status": "리포트에 미집계", "note": "방문/판매 리포트에 해당 상품 행 없음(12-09까지 방문 0으로 추정되나 확인 불가한 부분 있음)"}, "ss-13937325099": {"id": "ss-13937325099", "views": 0, "sales": 0, "revenue": 0, "status": "리포트에 미집계", "note": "방문/판매 리포트에 해당 상품 행 없음"}, "ss-13939286410": {"id": "ss-13939286410", "views": 0, "sales": 0, "revenue": 0, "status": "리포트에 미집계", "note": "12-10 등록, 리포트 미반영"}, "gr-flfqdc": {"id": "gr-flfqdc", "views": 3, "sales": 0, "revenue": 0}, "gr-hzgxor": {"id": "gr-hzgxor", "views": 3, "sales": 0, "revenue": 0}, "gr-avrhvw": {"id": "gr-avrhvw", "views": 3, "sales": 0, "revenue": 0}, "gr-pcnjmo": {"id": "gr-pcnjmo", "views": 5, "sales": 0, "revenue": 0, "downloads": 0}, "gr-nxpcqr": {"id": "gr-nxpcqr", "views": 0, "sales": 0, "revenue": 0, "downloads": 0}, "gr-obose": {"id": "gr-obose", "views": 0, "sales": 0, "revenue": 0}, "gr-aivqvn": {"id": "gr-aivqvn", "views": 1, "sales": 0, "revenue": 0}, "gr-xtrlh": {"id": "gr-xtrlh", "views": 1, "sales": 0, "revenue": 0, "downloads": 0}, "it-vol1": {"id": "it-vol1", "views": 13, "downloads": 0, "sales": 0, "revenue": 0}, "it-free": {"id": "it-free", "views": 14, "downloads": 4}, "it-vol2": {"id": "it-vol2", "views": 7, "downloads": 0, "sales": 0, "revenue": 0}, "it-vol3": {"id": "it-vol3", "views": 9, "downloads": 0, "sales": 0, "revenue": 0}, "it-uikit": {"id": "it-uikit", "views": 5, "downloads": 0, "sales": 0, "revenue": 0}, "it-tallow-free": {"id": "it-tallow-free", "views": 4, "downloads": 3}, "it-tallow": {"id": "it-tallow", "views": 2, "downloads": 0, "sales": 0, "revenue": 0}, "ig-DgukPAemgHY": {"id": "ig-DgukPAemgHY", "likes": 0, "comments": 0, "saves": 0, "reach": 1, "impressions": 2, "note": "인사이트 조회수 2, 조회한 사람 1"}, "ig-DgxFqCZkyDo": {"id": "ig-DgxFqCZkyDo", "likes": 0, "comments": 0, "saves": 0, "status": "인사이트 집계 전", "note": "조회수/도달 아직 \"--\""}, "pin-806285139586716842": {"id": "pin-806285139586716842", "status": "통계 없음"}, "pin-806285139586716844": {"id": "pin-806285139586716844", "status": "통계 없음"}, "pin-806285139586728916": {"id": "pin-806285139586728916", "status": "통계 없음"}, "pin-806285139586728922": {"id": "pin-806285139586728922", "status": "통계 없음"}}}]};
+const D = {"generated": "2026-12-10 22:01", "companies": [{"key": "A", "name": "남는셈", "desc": "배달·카페 사장님 엑셀 계산기", "chat": "남는셈"}, {"key": "B", "name": "Evenleaf", "desc": "생활·가계 스프레드시트", "chat": "Evenleaf"}, {"key": "C", "name": "Lootwell", "desc": "게임 에셋(아이콘·UI·폰트)", "chat": "Lootwell"}, {"key": "D", "name": "Onesolve", "desc": "논리 퍼즐 인쇄물", "chat": null}, {"key": "E", "name": "Malbit", "desc": "한국어 TOPIK 학습지", "chat": null}], "schedule": [{"date": "2026-12-15", "title": "Evenleaf 1주 점검", "desc": "상품별 조회·판매·무료 다운로드"}, {"date": "2026-12-16", "title": "남는셈·Lootwell 1주 점검", "desc": "첫 주 숫자로 가격·이미지·문구 판단"}, {"date": "2026-12-24", "title": "Lootwell 겨울 할인 시작", "desc": "30% · 1/26까지"}, {"date": "2027-01-08", "title": "Lootwell 30일 판단", "desc": "조회 300 미만이면 표지·태그 수정"}, {"date": "2027-02-07", "title": "Lootwell 60일 판단", "desc": "유료 판매 0이면 아이콘 분야 접기"}], "links": {"https://smartstore.naver.com/nigs/products/13937292003": "skip", "https://smartstore.naver.com/nigs/products/13937306781": "skip", "https://smartstore.naver.com/nigs/products/13937325099": "skip", "https://smartstore.naver.com/nigs/products/13939286410": "skip", "https://ingne.gumroad.com/l/flfqdc": "ok", "https://ingne.gumroad.com/l/hzgxor": "ok", "https://ingne.gumroad.com/l/avrhvw": "ok", "https://ingne.gumroad.com/l/pcnjmo": "ok", "https://ingne.gumroad.com/l/nxpcqr": "ok", "https://ingne.gumroad.com/l/obose": "ok", "https://ingne.itch.io/lootwell-rpg-item-icons-vol1": "ok", "https://ingne.itch.io/lootwell-rpg-icons-free-sample": "ok", "https://ingne.itch.io/lootwell-skill-spell-icons-vol2": "ok", "https://ingne.itch.io/lootwell-status-effect-icons-vol3": "ok", "https://ingne.itch.io/lootwell-fantasy-ui-kit-vol1": "ok", "https://ingne.itch.io/lootwell-tallowick-pixel-font-free-sample": "ok", "https://ingne.itch.io/lootwell-tallowick-pixel-font-family": "ok", "https://ingne.gumroad.com/l/aivqvn": "ok", "https://ingne.gumroad.com/l/xtrlh": "ok", "https://www.instagram.com/0whiterabiit0/p/DgukPAemgHY/": "skip", "https://www.instagram.com/0whiterabiit0/p/DgxFqCZkyDo/": "skip", "https://kr.pinterest.com/pin/806285139586716842/": "ok", "https://kr.pinterest.com/pin/806285139586716844/": "ok", "https://kr.pinterest.com/pin/806285139586728916/": "ok", "https://kr.pinterest.com/pin/806285139586728922/": "ok"}, "items": [{"id": "ss-13937292003", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "배달앱 수수료 계산기(쿠폰 실수령)", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13937292003", "since": "2026-12-09"}, {"id": "ss-13937306781", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "배달 메뉴 판매가 계산기", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13937306781", "since": "2026-12-09"}, {"id": "ss-13937325099", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "카페 음료 원가 계산기", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13937325099", "since": "2026-12-09"}, {"id": "ss-13939286410", "co": "A", "platform": "스마트스토어", "kind": "product", "name": "자영업 월 손익계산서", "price": 9900, "cur": "KRW", "url": "https://smartstore.naver.com/nigs/products/13939286410", "since": "2026-12-10"}, {"id": "gr-flfqdc", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Wedding Planner Spreadsheet", "price": 14, "cur": "USD", "url": "https://ingne.gumroad.com/l/flfqdc", "since": "2026-12-09"}, {"id": "gr-hzgxor", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Home Renovation Budget Tracker", "price": 9, "cur": "USD", "url": "https://ingne.gumroad.com/l/hzgxor", "since": "2026-12-09"}, {"id": "gr-avrhvw", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Reading Tracker 2027", "price": 6, "cur": "USD", "url": "https://ingne.gumroad.com/l/avrhvw", "since": "2026-12-09"}, {"id": "gr-pcnjmo", "co": "B", "platform": "Gumroad", "kind": "free", "name": "2027 Reading Challenge (무료)", "price": 0, "cur": "USD", "url": "https://ingne.gumroad.com/l/pcnjmo", "since": "2026-12-09"}, {"id": "gr-nxpcqr", "co": "B", "platform": "Gumroad", "kind": "free", "name": "Contractor Quote Comparison (무료)", "price": 0, "cur": "USD", "url": "https://ingne.gumroad.com/l/nxpcqr", "since": "2026-12-09"}, {"id": "gr-obose", "co": "B", "platform": "Gumroad", "kind": "product", "name": "Seller & Creator Bookkeeping 2027", "price": 9, "cur": "USD", "url": "https://ingne.gumroad.com/l/obose", "since": "2026-12-10"}, {"id": "it-vol1", "co": "C", "platform": "itch.io", "kind": "product", "name": "RPG Item Icons Vol.1", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-rpg-item-icons-vol1", "since": "2026-12-09"}, {"id": "it-free", "co": "C", "platform": "itch.io", "kind": "free", "name": "RPG Icons Free Sample", "price": 0, "cur": "USD", "url": "https://ingne.itch.io/lootwell-rpg-icons-free-sample", "since": "2026-12-09"}, {"id": "it-vol2", "co": "C", "platform": "itch.io", "kind": "product", "name": "Skill & Spell Icons Vol.2", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-skill-spell-icons-vol2", "since": "2026-12-09"}, {"id": "it-vol3", "co": "C", "platform": "itch.io", "kind": "product", "name": "Status Effect Icons Vol.3", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-status-effect-icons-vol3", "since": "2026-12-09"}, {"id": "it-uikit", "co": "C", "platform": "itch.io", "kind": "product", "name": "Fantasy UI Kit Vol.1", "price": 4.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-fantasy-ui-kit-vol1", "since": "2026-12-09"}, {"id": "it-tallow-free", "co": "C", "platform": "itch.io", "kind": "free", "name": "Tallowick Pixel Font Free Sample", "price": 0, "cur": "USD", "url": "https://ingne.itch.io/lootwell-tallowick-pixel-font-free-sample", "since": "2026-12-10"}, {"id": "it-tallow", "co": "C", "platform": "itch.io", "kind": "product", "name": "Tallowick Pixel Font Family", "price": 3.99, "cur": "USD", "url": "https://ingne.itch.io/lootwell-tallowick-pixel-font-family", "since": "2026-12-10"}, {"id": "gr-aivqvn", "co": "D", "platform": "Gumroad", "kind": "product", "name": "Logic Grid Puzzles Vol.1", "price": 6.99, "cur": "USD", "url": "https://ingne.gumroad.com/l/aivqvn", "since": "2026-12-10"}, {"id": "gr-xtrlh", "co": "D", "platform": "Gumroad", "kind": "free", "name": "Logic Grid Free Sample", "price": 0, "cur": "USD", "url": "https://ingne.gumroad.com/l/xtrlh", "since": "2026-12-10"}, {"id": "ig-DgukPAemgHY", "co": "A", "platform": "Instagram", "kind": "post", "name": "캐러셀 ① 쿠폰 계산기", "price": null, "cur": null, "url": "https://www.instagram.com/0whiterabiit0/p/DgukPAemgHY/", "since": "2026-12-09"}, {"id": "ig-DgxFqCZkyDo", "co": "A", "platform": "Instagram", "kind": "post", "name": "캐러셀 ② 카페 원가", "price": null, "cur": null, "url": "https://www.instagram.com/0whiterabiit0/p/DgxFqCZkyDo/", "since": "2026-12-10"}, {"id": "pin-806285139586716842", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 Reading pin_01", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586716842/", "since": "2026-12-09"}, {"id": "pin-806285139586716844", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 Reno pin_01", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586716844/", "since": "2026-12-09"}, {"id": "pin-806285139586728916", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 상품1 pin_01", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586728916/", "since": "2026-12-10"}, {"id": "pin-806285139586728922", "co": "B", "platform": "Pinterest", "kind": "pin", "name": "핀 reno_s1", "price": null, "cur": null, "url": "https://kr.pinterest.com/pin/806285139586728922/", "since": "2026-12-10"}], "days": [{"date": "2026-12-10", "collectedAt": "2026-12-10 21:46", "notes": ["스마트스토어: 판매·방문 리포트가 2026-12-09까지만 집계됨(매일 9:30 갱신). 12-10 데이터는 반영 전. 상품별 조회수는 방문 리포트(상품 기준) 방문수 사용. 13937306781, 13937325099, 13939286410은 리포트에 행이 없어 0으로 기록(미집계 가능성).", "Gumroad: 상품별 조회수는 analytics 데이터(by_date) 합계, 8개 상품 모두 판매 0. 무료 상품 다운로드는 판매/다운로드 집계 0으로 기록(다운로드 표 \"Nothing yet\").", "itch.io: 프로젝트 총계 표(전체 기간) 기준. 유료 상품 결제 0, 매출 0.", "Instagram: @0whiterabiit0로 계정 전환해 인사이트 확인. 두 번째 게시물은 조회수·도달이 아직 \"--\"라 비움.", "Pinterest: ingne1234 계정이 일반 계정(비즈니스 아님)이라 분석 페이지 사용 불가, 핀별 노출·저장·클릭 읽을 수 없어 비움(핀 반응 하트 0만 확인)."], "m": {"ss-13937292003": {"id": "ss-13937292003", "views": 12, "sales": 0, "revenue": 0, "status": "집계 12-09 기준", "note": "스마트스토어 방문 리포트는 12-09까지 집계(매일 9:30 갱신); 판매 리포트에 결제 없음"}, "ss-13937306781": {"id": "ss-13937306781", "views": 0, "sales": 0, "revenue": 0, "status": "리포트에 미집계", "note": "방문/판매 리포트에 해당 상품 행 없음(12-09까지 방문 0으로 추정되나 확인 불가한 부분 있음)"}, "ss-13937325099": {"id": "ss-13937325099", "views": 0, "sales": 0, "revenue": 0, "status": "리포트에 미집계", "note": "방문/판매 리포트에 해당 상품 행 없음"}, "ss-13939286410": {"id": "ss-13939286410", "views": 0, "sales": 0, "revenue": 0, "status": "리포트에 미집계", "note": "12-10 등록, 리포트 미반영"}, "gr-flfqdc": {"id": "gr-flfqdc", "views": 3, "sales": 0, "revenue": 0}, "gr-hzgxor": {"id": "gr-hzgxor", "views": 3, "sales": 0, "revenue": 0}, "gr-avrhvw": {"id": "gr-avrhvw", "views": 3, "sales": 0, "revenue": 0}, "gr-pcnjmo": {"id": "gr-pcnjmo", "views": 5, "sales": 0, "revenue": 0, "downloads": 0}, "gr-nxpcqr": {"id": "gr-nxpcqr", "views": 0, "sales": 0, "revenue": 0, "downloads": 0}, "gr-obose": {"id": "gr-obose", "views": 0, "sales": 0, "revenue": 0}, "gr-aivqvn": {"id": "gr-aivqvn", "views": 1, "sales": 0, "revenue": 0}, "gr-xtrlh": {"id": "gr-xtrlh", "views": 1, "sales": 0, "revenue": 0, "downloads": 0}, "it-vol1": {"id": "it-vol1", "views": 13, "downloads": 0, "sales": 0, "revenue": 0}, "it-free": {"id": "it-free", "views": 14, "downloads": 4}, "it-vol2": {"id": "it-vol2", "views": 7, "downloads": 0, "sales": 0, "revenue": 0}, "it-vol3": {"id": "it-vol3", "views": 9, "downloads": 0, "sales": 0, "revenue": 0}, "it-uikit": {"id": "it-uikit", "views": 5, "downloads": 0, "sales": 0, "revenue": 0}, "it-tallow-free": {"id": "it-tallow-free", "views": 4, "downloads": 3}, "it-tallow": {"id": "it-tallow", "views": 2, "downloads": 0, "sales": 0, "revenue": 0}, "ig-DgukPAemgHY": {"id": "ig-DgukPAemgHY", "likes": 0, "comments": 0, "saves": 0, "reach": 1, "impressions": 2, "note": "인사이트 조회수 2, 조회한 사람 1"}, "ig-DgxFqCZkyDo": {"id": "ig-DgxFqCZkyDo", "likes": 0, "comments": 0, "saves": 0, "status": "인사이트 집계 전", "note": "조회수/도달 아직 \"--\""}, "pin-806285139586716842": {"id": "pin-806285139586716842", "status": "통계 없음"}, "pin-806285139586716844": {"id": "pin-806285139586716844", "status": "통계 없음"}, "pin-806285139586728916": {"id": "pin-806285139586728916", "status": "통계 없음"}, "pin-806285139586728922": {"id": "pin-806285139586728922", "status": "통계 없음"}}}]};
 const CO = Object.fromEntries(D.companies.map(c => [c.key, c]));
 const col = k => `var(--c-${k})`;
 const fmt = n => n == null ? '—' : Number(n).toLocaleString('ko-KR', {maximumFractionDigits: 2});
 const days = D.days, last = days[days.length - 1], prev = days[days.length - 2];
-let sel = 'ALL', selP = 'ALL';
-const PLATS = [...new Set(D.items.map(i => i.platform))];
+const today = last ? last.date : D.generated.slice(0, 10);
+const KIND = {product: '유료 상품', free: '무료', post: '인스타 게시물', pin: '핀'};
 const tip = document.getElementById('tip');
 document.addEventListener('mousemove', e => {
   const t = e.target.closest('[data-tip]');
   if (!t) { tip.style.display = 'none'; return; }
   tip.innerHTML = t.getAttribute('data-tip'); tip.style.display = 'block';
-  const x = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8);
-  tip.style.left = x + 'px'; tip.style.top = (e.clientY + 14) + 'px';
+  tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = (e.clientY + 14) + 'px';
 });
 function m(day, id, f) { const r = day && day.m[id]; return r && r[f] != null && r[f] !== '' ? Number(r[f]) : null; }
-function items() { return D.items.filter(i => (sel === 'ALL' || i.co === sel) && (selP === 'ALL' || i.platform === selP)); }
 function sum(list, day, f, pred) { let s = null; for (const i of list) { if (pred && !pred(i)) continue; const v = m(day, i.id, f); if (v != null) s = (s || 0) + v; } return s; }
-function delta(a, b) { if (a == null || b == null) return ''; const d = a - b; if (!d) return '<span>전날과 같음</span>'; return `<span class="${d > 0 ? 'up' : 'down'}">${d > 0 ? '▲' : '▼'} ${fmt(Math.abs(d))}</span> 전날 대비`; }
+const isProd = i => i.kind === 'product' || i.kind === 'free';
+function react(list, day) { const a = sum(list, day, 'likes'), b = sum(list, day, 'comments'), c = sum(list, day, 'saves'); return a == null && b == null && c == null ? null : (a || 0) + (b || 0) + (c || 0); }
+function money(list, day) {
+  const k = sum(list, day, 'revenue', i => i.cur === 'KRW'), u = sum(list, day, 'revenue', i => i.cur === 'USD');
+  const parts = []; if (list.some(i => i.cur === 'KRW')) parts.push('₩' + fmt(k ?? 0)); if (list.some(i => i.cur === 'USD')) parts.push('$' + fmt(u ?? 0));
+  return parts.join(' · ') || '—';
+}
+function tile(k, v, s) { return `<div class="t"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ''}</div>`; }
+function dlt(a, b) { return a != null && b != null && a > b ? `<span class="up">▲ ${fmt(a - b)}</span> 전날 대비` : ''; }
+function linkState(u) { const s = D.links[u]; return s === 'ok' ? '<span class="ls ok">✓ 정상</span>' : s === 'fail' ? '<span class="ls fail">✕ 열리지 않음</span>' : '<span class="ls">확인 생략</span>'; }
 
-function renderFilters() {
-  const el = document.getElementById('filters');
-  const opts = [{key: 'ALL', name: '전체'}].concat(D.companies);
-  el.innerHTML = opts.map(o => `<button class="chip" aria-pressed="${sel === o.key}" data-k="${o.key}">${o.key !== 'ALL' ? `<span class="dot" style="background:${col(o.key)}"></span>` : ''}${o.name}</button>`).join('');
-  el.querySelectorAll('.chip').forEach(b => b.onclick = () => { sel = b.dataset.k; render(); });
-  const pe = document.getElementById('pfilters');
-  pe.innerHTML = ['ALL'].concat(PLATS).map(p => `<button class="chip" aria-pressed="${selP === p}" data-p="${p}">${p === 'ALL' ? '모든 플랫폼' : p}</button>`).join('');
-  pe.querySelectorAll('.chip').forEach(b => b.onclick = () => { selP = b.dataset.p; render(); });
-}
-function renderMatrix() {
-  const cos = D.companies.filter(c => sel === 'ALL' || c.key === sel), ps = PLATS.filter(p => selP === 'ALL' || p === selP);
-  let h = '<tr><th>회사</th>' + ps.map(p => `<th class="num">${p}</th>`).join('') + '<th class="num">합계</th></tr>';
-  cos.forEach(c => {
-    let tot = 0;
-    h += `<tr><td><span class="dot" style="background:${col(c.key)}"></span> ${c.name}</td>` + ps.map(p => {
-      const L = D.items.filter(i => i.co === c.key && i.platform === p); tot += L.length;
-      if (!L.length) return '<td class="num" style="color:var(--text-muted)">·</td>';
-      const prod = L.filter(i => i.kind === 'product').length, free = L.filter(i => i.kind === 'free').length, post = L.length - prod - free;
-      const parts = [prod && `유료 ${prod}`, free && `무료 ${free}`, post && `게시물 ${post}`].filter(Boolean).join(', ');
-      return `<td class="num"><a href="#" data-c="${c.key}" data-p="${p}" data-tip="${c.name} · ${p}<br>${parts}">${L.length}</a></td>`;
-    }).join('') + `<td class="num"><b>${tot}</b></td></tr>`;
-  });
-  const mt = document.getElementById('matrix'); mt.innerHTML = h;
-  mt.querySelectorAll('a[data-c]').forEach(a => a.onclick = e => { e.preventDefault(); sel = a.dataset.c; selP = a.dataset.p; render(); });
-  const L = items().slice().sort((a, b) => (b.since || '').localeCompare(a.since || ''));
-  document.getElementById('timeline').innerHTML = '<tr><th>게시일</th><th>회사</th><th>플랫폼</th><th>종류</th><th>상품·게시물</th></tr>' + L.map(i => {
-    const kind = {product: '유료 상품', free: '무료', post: '인스타 게시물', pin: '핀'}[i.kind] || i.kind;
-    return `<tr><td style="white-space:nowrap">${i.since || ''}</td><td><span class="dot" style="background:${col(i.co)}"></span> ${CO[i.co].name}</td><td><span class="tag">${i.platform}</span></td><td>${kind}</td><td><a href="${i.url}" target="_blank" rel="noopener">${i.name}</a></td></tr>`;
+function header() {
+  document.getElementById('sub').textContent = `갱신 ${D.generated} KST · 매일 09:40 자동 갱신 · 기준일 ${last ? last.date : '수집 전'} · 읽기 전용 기록으로 만든 화면입니다`;
+  document.getElementById('nav').innerHTML = D.companies.map(c => `<a href="#co-${c.key}"><span class="dot" style="background:${col(c.key)}"></span>${c.name}</a>`).join('') + '<a href="#postings">게시 현황</a>';
+  const P = D.items.filter(isProd);
+  document.getElementById('kpis').innerHTML = [
+    tile('공개 상품', P.length, `유료 ${P.filter(i => i.kind === 'product').length} · 무료 ${P.filter(i => i.kind === 'free').length}`),
+    tile('누적 조회', fmt(sum(P, last, 'views')), dlt(sum(P, last, 'views'), sum(P, prev, 'views'))),
+    tile('무료 다운로드', fmt(sum(P, last, 'downloads', i => i.kind === 'free')), ''),
+    tile('판매', fmt(sum(P, last, 'sales') ?? 0) + '건', ''),
+    tile('매출', money(P, last), '원화·달러 따로'),
+    tile('인스타·핀 반응', fmt(react(D.items, last)), '좋아요+댓글+저장'),
+  ].join('');
+  const t0 = new Date(today);
+  document.getElementById('sched').innerHTML = D.schedule.map(s => {
+    const dd = Math.round((new Date(s.date) - t0) / 864e5);
+    return `<div class="sc ${dd < 0 ? 'past' : ''}"><div class="dd">${dd > 0 ? 'D-' + dd : dd === 0 ? 'D-DAY' : '지남'}</div><div class="dt">${s.date}</div><div class="tt">${s.title}</div><div class="ds">${s.desc}</div></div>`;
   }).join('');
 }
-function renderKpis() {
-  const L = items();
-  const isProd = i => i.kind === 'product' || i.kind === 'free';
-  const usd = i => i.cur === 'USD', krw = i => i.cur === 'KRW';
-  const react = day => { const a = sum(L, day, 'likes'), b = sum(L, day, 'comments'), c = sum(L, day, 'saves'); return a == null && b == null && c == null ? null : (a || 0) + (b || 0) + (c || 0); };
-  const T = [
-    ['상품 조회수 (누적)', sum(L, last, 'views', isProd), sum(L, prev, 'views', isProd)],
-    ['판매 건수 (누적)', sum(L, last, 'sales', isProd), sum(L, prev, 'sales', isProd)],
-    ['매출 달러 (누적)', sum(L, last, 'revenue', usd), sum(L, prev, 'revenue', usd), '$'],
-    ['매출 원화 (누적)', sum(L, last, 'revenue', krw), sum(L, prev, 'revenue', krw), '₩'],
-    ['무료 다운로드 (누적)', sum(L, last, 'downloads', i => i.kind === 'free'), sum(L, prev, 'downloads', i => i.kind === 'free')],
-    ['인스타·핀 반응 (좋아요+댓글+저장)', react(last), react(prev)],
+
+function dailyBars(list, metric) {
+  const span = days.slice(-14);
+  if (!span.length) return '<div class="empty">아직 수집 전입니다.</div>';
+  const base = days.length - span.length;
+  const vals = span.map((d, j) => {
+    const a = sum(list, d, metric); if (a == null) return null;
+    const pd = j > 0 ? span[j - 1] : (base > 0 ? days[base - 1] : null);
+    const b = pd ? sum(list, pd, metric) : null; return b == null ? a : Math.max(0, a - b);
+  });
+  const W = 460, H = 130, pl = 26, pb = 18, pt = 8;
+  const max = Math.max(1, ...vals.filter(v => v != null)); const nice = max <= 4 ? 4 : Math.ceil(max / 4) * 4;
+  const bw = Math.min(28, (W - pl - 10) / span.length - 6);
+  let g = '';
+  [0, nice / 2, nice].forEach(v => { const y = pt + (H - pt - pb) * (1 - v / nice); g += `<line x1="${pl}" x2="${W}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${pl - 5}" y="${y + 3}" text-anchor="end">${fmt(v)}</text>`; });
+  span.forEach((d, j) => {
+    const cx = pl + 8 + (j + 0.5) * (W - pl - 10) / span.length, v = vals[j];
+    if (v) { const h = (H - pt - pb) * v / nice, y = H - pb - h; g += `<path d="M${cx - bw / 2} ${H - pb} V${y + 3} a3 3 0 0 1 3 -3 h${bw - 6} a3 3 0 0 1 3 3 V${H - pb} z" fill="var(--accent)"/>`; }
+    g += `<text x="${cx}" y="${H - 5}" text-anchor="middle">${d.date.slice(5).replace('-', '/')}</text><rect x="${cx - bw / 2 - 3}" y="0" width="${bw + 6}" height="${H}" fill="transparent" data-tip="${d.date}<br>새 조회 ${fmt(v)}"/>`;
+  });
+  return `<svg class="chart" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="일별 조회수">${g}</svg>`;
+}
+
+function platPanel(L, plat) {
+  const S = plat === 'ALL' ? L : L.filter(i => i.platform === plat);
+  const P = S.filter(isProd);
+  const checked = S.filter(i => D.links[i.url] && D.links[i.url] !== 'skip'), okN = checked.filter(i => D.links[i.url] === 'ok').length;
+  const plats = [...new Set(S.map(i => i.platform))];
+  const tl = [
+    tile('게시 건수', S.length, `플랫폼 ${plats.length}곳`),
+    tile('링크 정상', checked.length ? `${okN} / ${checked.length}` : '—', checked.length ? '자동 응답 확인' : '자동 확인 생략'),
   ];
-  document.getElementById('kpis').innerHTML = T.map(([k, v, p, u]) => `<div class="tile"><div class="k">${k}</div><div class="v">${v == null ? '—' : (u || '') + fmt(v)}</div><div class="d">${delta(v, p) || '&nbsp;'}</div></div>`).join('');
-}
-const coTab = {};
-function renderCos() {
-  const el = document.getElementById('cos');
-  const cos = D.companies.filter(c => sel === 'ALL' || c.key === sel);
-  el.innerHTML = cos.map(c => {
-    const all = D.items.filter(i => i.co === c.key);
-    const plats = [...new Set(all.map(i => i.platform))];
-    let tab = coTab[c.key] || (selP !== 'ALL' && plats.includes(selP) ? selP : 'ALL');
-    if (tab !== 'ALL' && !plats.includes(tab)) tab = 'ALL';
-    const L = all.filter(i => tab === 'ALL' || i.platform === tab), P = L.filter(i => i.kind === 'product' || i.kind === 'free');
-    const usd = sum(L, last, 'revenue', i => i.cur === 'USD'), krw = sum(L, last, 'revenue', i => i.cur === 'KRW');
-    const rev = [krw != null ? '₩' + fmt(krw) : null, usd != null ? '$' + fmt(usd) : null].filter(Boolean).join(' · ') || '—';
-    const tabs = ['ALL'].concat(plats).map(p => {
-      const n = p === 'ALL' ? all.length : all.filter(i => i.platform === p).length;
-      return `<button class="ptab" aria-pressed="${tab === p}" data-c="${c.key}" data-p="${p}">${p === 'ALL' ? '전체' : p} <span>${n}</span></button>`;
-    }).join('');
-    const list = L.slice().sort((a, b) => (m(last, b.id, 'views') ?? m(last, b.id, 'impressions') ?? -1) - (m(last, a.id, 'views') ?? m(last, a.id, 'impressions') ?? -1)).map(i => {
-      const kind = {product: '유료', free: '무료', post: '게시물', pin: '핀'}[i.kind] || '';
-      const v = i.kind === 'pin' ? m(last, i.id, 'impressions') : i.kind === 'post' ? m(last, i.id, 'likes') : m(last, i.id, 'views');
-      const vl = i.kind === 'post' ? '좋아요' : i.kind === 'pin' ? '노출' : '조회';
-      const extra = i.kind === 'product' ? ` · 판매 ${fmt(m(last, i.id, 'sales'))}` : i.kind === 'free' ? ` · 받기 ${fmt(m(last, i.id, 'downloads'))}` : '';
-      return `<li><a href="${i.url}" target="_blank" rel="noopener">${i.name}</a><span class="meta">${tab === 'ALL' ? i.platform + ' · ' : ''}${kind} · ${vl} ${fmt(v)}${extra}</span></li>`;
-    }).join('');
-    return `<div class="co" style="border-left-color:${col(c.key)}">
-      <div class="n" data-k="${c.key}" title="이 회사만 보기">${c.name}</div><div class="s">${c.desc}</div>
-      <div class="row"><span>상품 / 게시물</span><b>${P.length} / ${L.length - P.length}</b></div>
-      <div class="row"><span>조회</span><b>${fmt(sum(P, last, 'views'))}</b></div>
-      <div class="row"><span>판매</span><b>${fmt(sum(P, last, 'sales'))}</b></div>
-      <div class="row"><span>매출</span><b>${rev}</b></div>
-      <div class="ptabs" role="tablist" aria-label="${c.name} 게시 플랫폼">${tabs}</div>
-      <ul class="colist">${list || '<li class="meta">아직 없음</li>'}</ul></div>`;
+  if (P.length) tl.push(tile('조회', fmt(sum(P, last, 'views')), dlt(sum(P, last, 'views'), sum(P, prev, 'views'))));
+  if (S.some(i => i.kind === 'free')) tl.push(tile('무료 다운로드', fmt(sum(S, last, 'downloads', i => i.kind === 'free')), ''));
+  if (S.some(i => i.kind === 'product')) { tl.push(tile('판매', fmt(sum(S, last, 'sales', i => i.kind === 'product') ?? 0), '')); tl.push(tile('매출', money(S.filter(i => i.kind === 'product'), last), '')); }
+  if (S.some(i => i.kind === 'post' || i.kind === 'pin')) tl.push(tile('반응', fmt(react(S, last)), '좋아요+댓글+저장'));
+  const rows = S.slice().sort((a, b) => (b.since || '').localeCompare(a.since || '')).map(i => {
+    const v = i.kind === 'pin' ? m(last, i.id, 'impressions') : i.kind === 'post' ? m(last, i.id, 'likes') : m(last, i.id, 'views');
+    const x = i.kind === 'product' ? `판매 ${fmt(m(last, i.id, 'sales'))}` : i.kind === 'free' ? `받기 ${fmt(m(last, i.id, 'downloads'))}` : i.kind === 'post' ? `댓글 ${fmt(m(last, i.id, 'comments'))} · 저장 ${fmt(m(last, i.id, 'saves'))}` : `저장 ${fmt(m(last, i.id, 'saves'))}`;
+    const price = i.price == null ? '' : i.price === 0 ? ' · 무료' : ` · ${i.cur === 'KRW' ? '₩' : '$'}${fmt(i.price)}${i.cur === 'USD' ? '+' : ''}`;
+    return `<tr><td><b>${i.platform}</b></td><td>${i.name}<div class="note" style="margin:0">${KIND[i.kind]}${price}</div></td><td style="white-space:nowrap">${i.since || ''}</td>
+      <td class="num">${i.kind === 'pin' ? '노출 ' : i.kind === 'post' ? '좋아요 ' : '조회 '}${fmt(v)}<div class="note" style="margin:0">${x}</div></td><td><a href="${i.url}" target="_blank" rel="noopener">열기 ↗</a></td><td>${linkState(i.url)}</td></tr>`;
   }).join('');
-  el.querySelectorAll('.co .n').forEach(b => b.onclick = () => { sel = b.dataset.k; render(); });
-  el.querySelectorAll('.ptab').forEach(b => b.onclick = () => { coTab[b.dataset.c] = b.dataset.p; renderCos(); });
-}function renderTrend() {
-  const el = document.getElementById('trend'), lg = document.getElementById('trendLegend');
-  const keys = sel === 'ALL' ? D.companies.map(c => c.key) : [sel];
-  if (days.length < 2) { lg.innerHTML = ''; el.innerHTML = '<div class="empty">추이는 이틀치 데이터가 쌓이면 그려집니다. 매일 오전 자동 수집으로 내일부터 보입니다.</div>'; return; }
-  const span = days.slice(-15);
-  const series = keys.map(k => {
-    const P = D.items.filter(i => i.co === k && (selP === 'ALL' || i.platform === selP) && (i.kind === 'product' || i.kind === 'free'));
-    const pts = []; for (let j = 1; j < span.length; j++) { const a = sum(P, span[j], 'views'), b = sum(P, span[j - 1], 'views'); pts.push(a == null || b == null ? null : Math.max(0, a - b)); }
-    return {k, pts};
+  return `<div class="tiles">${tl.join('')}</div><div class="scroll"><table><tr><th>플랫폼</th><th>상품·게시물</th><th>게시일</th><th class="num">숫자</th><th>링크</th><th>상태</th></tr>${rows || '<tr><td colspan="6" class="empty">게시한 것이 없습니다.</td></tr>'}</table></div>`;
+}
+
+function companyCard(c) {
+  const L = D.items.filter(i => i.co === c.key), P = L.filter(isProd);
+  const plats = [...new Set(L.map(i => i.platform))];
+  const paid = L.some(i => i.kind === 'product'), any = L.length > 0;
+  const badge = !any ? '<span class="badge">⏸ 준비 중</span>' : `<span class="badge"><span class="dot" style="background:var(--accent)"></span>${paid ? '유료 판매 중' : '무료 공개'}</span>`;
+  const rec = last && L.some(i => last.m[i.id]) ? `<span class="badge ok">✓ ${last.date.slice(5).replace('-', '/')} 기록</span>` : '';
+  let body = '';
+  if (any) {
+    body += `<div class="where">게시 위치: ${plats.map(p => `<b>${p}</b> ${L.filter(i => i.platform === p).length}`).join(' · ')}</div>`;
+    body += `<div class="tiles">${tile('누적 조회', fmt(sum(P, last, 'views')), dlt(sum(P, last, 'views'), sum(P, prev, 'views')))}${P.some(i => i.kind === 'free') ? tile('무료 다운로드', fmt(sum(P, last, 'downloads', i => i.kind === 'free')), '') : ''}${tile('판매', fmt(sum(P, last, 'sales', i => i.kind === 'product') ?? 0), '')}${tile('매출', money(P.filter(i => i.kind === 'product'), last), '')}${L.some(i => i.kind === 'post' || i.kind === 'pin') ? tile('인스타·핀 반응', fmt(react(L, last)), '') : ''}</div>`;
+    body += `<h3 class="sec">일별 조회수</h3>${dailyBars(P, 'views')}<div class="note">상품 페이지 조회수가 전날보다 늘어난 만큼입니다(첫날은 누적).</div>`;
+    const tabs = ['ALL'].concat(plats);
+    body += `<h3 class="sec">게시 플랫폼</h3><div class="tabs" role="tablist" aria-label="${c.name} 게시 플랫폼" data-co="${c.key}">` +
+      tabs.map((p, j) => `<button role="tab" id="t-${c.key}-${j}" aria-controls="pn-${c.key}" aria-selected="${j === 0}" tabindex="${j === 0 ? 0 : -1}" data-p="${p}">${p === 'ALL' ? '전체' : p}<span>${p === 'ALL' ? L.length : L.filter(i => i.platform === p).length}</span></button>`).join('') +
+      `</div><div role="tabpanel" id="pn-${c.key}" aria-labelledby="t-${c.key}-0">${platPanel(L, 'ALL')}</div>`;
+  } else {
+    body = '<h3 class="sec">게시 플랫폼</h3><div class="empty">아직 게시한 플랫폼이 없습니다. 출시되면 자동으로 채워집니다.</div>';
+  }
+  return `<section class="card" id="co-${c.key}"><div class="cohead"><div><div class="colabel"><span class="dot" style="background:${col(c.key)}"></span>${c.name.toUpperCase()}</div><h2>${c.desc}</h2>
+    <div class="desc">상품 ${P.length}개 · 게시물 ${L.length - P.length}개</div></div><div>${badge}</div></div>${rec ? `<div style="margin-top:8px">${rec}</div>` : ''}${body}</section>`;
+}
+
+function postings() {
+  const ps = [...new Set(D.items.map(i => i.platform))];
+  let h = '<tr><th>회사</th>' + ps.map(p => `<th class="num">${p}</th>`).join('') + '<th class="num">합계</th></tr>';
+  D.companies.forEach(c => {
+    let tot = 0;
+    h += `<tr><td><span class="dot" style="background:${col(c.key)}"></span> ${c.name}</td>` + ps.map(p => { const n = D.items.filter(i => i.co === c.key && i.platform === p).length; tot += n; return `<td class="num">${n || '<span style="color:var(--ink3)">·</span>'}</td>`; }).join('') + `<td class="num"><b>${tot}</b></td></tr>`;
   });
-  const labels = span.slice(1).map(d => d.date.slice(5).replace('-', '/'));
-  const W = 1100, H = 260, pl = 40, pr = 90, pt = 12, pb = 28;
-  const max = Math.max(1, ...series.flatMap(s => s.pts.filter(v => v != null)));
-  const nice = Math.ceil(max / 5) * 5 || 5;
-  const x = j => pl + (labels.length === 1 ? (W - pl - pr) / 2 : j * (W - pl - pr) / (labels.length - 1));
-  const y = v => pt + (H - pt - pb) * (1 - v / nice);
-  let g = '';
-  for (let t = 0; t <= 5; t++) { const v = nice * t / 5; g += `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="var(--grid)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`; }
-  labels.forEach((l, j) => g += `<text x="${x(j)}" y="${H - 8}" text-anchor="middle">${l}</text>`);
-  const ends = [];
-  series.forEach(s => {
-    let path = '', pen = false;
-    s.pts.forEach((v, j) => { if (v == null) { pen = false; return; } path += (pen ? 'L' : 'M') + x(j) + ' ' + y(v); pen = true; });
-    g += `<path d="${path}" fill="none" stroke="${col(s.k)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    s.pts.forEach((v, j) => { if (v != null) g += `<circle cx="${x(j)}" cy="${y(v)}" r="4" fill="${col(s.k)}" stroke="var(--surface-1)" stroke-width="2"/><circle cx="${x(j)}" cy="${y(v)}" r="12" fill="transparent" data-tip="<b>${CO[s.k].name}</b><br>${labels[j]} 새 조회 ${fmt(v)}"/>`; });
-    const li = s.pts.map((v, j) => v == null ? -1 : j).filter(j => j >= 0).pop();
-    if (li != null && li >= 0) ends.push({k: s.k, y: y(s.pts[li]), x: x(li)});
+  const T = D.items.slice().sort((a, b) => (b.since || '').localeCompare(a.since || '')).map(i => `<tr><td style="white-space:nowrap">${i.since || ''}</td><td><span class="dot" style="background:${col(i.co)}"></span> ${CO[i.co].name}</td><td><b>${i.platform}</b></td><td>${KIND[i.kind]}</td><td>${i.name}</td><td><a href="${i.url}" target="_blank" rel="noopener">열기 ↗</a></td><td>${linkState(i.url)}</td></tr>`).join('');
+  return `<section class="card wide" id="postings"><h2>어디에 게시했나</h2><div class="desc">회사별로 플랫폼마다 올린 상품·게시물 수입니다.</div><div class="scroll"><table>${h}</table></div>
+    <h3 class="sec">게시 기록</h3><div class="scroll"><table><tr><th>게시일</th><th>회사</th><th>플랫폼</th><th>종류</th><th>상품·게시물</th><th>링크</th><th>상태</th></tr>${T}</table></div>
+    ${last && last.notes.length ? `<details><summary>오늘 수집 메모</summary><ul>${last.notes.map(n => `<li>${n}</li>`).join('')}</ul></details>` : ''}</section>`;
+}
+
+header();
+const grid = document.getElementById('grid');
+grid.innerHTML = D.companies.map(companyCard).join('') + postings();
+grid.querySelectorAll('[role="tablist"]').forEach(tl => {
+  const key = tl.dataset.co, btns = [...tl.querySelectorAll('[role="tab"]')], panel = tl.nextElementSibling;
+  const L = D.items.filter(i => i.co === key);
+  const pick = b => { btns.forEach(x => { x.setAttribute('aria-selected', x === b); x.tabIndex = x === b ? 0 : -1; }); panel.setAttribute('aria-labelledby', b.id); panel.innerHTML = platPanel(L, b.dataset.p); };
+  btns.forEach((b, j) => {
+    b.onclick = () => pick(b);
+    b.onkeydown = e => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const n = btns[(j + d + btns.length) % btns.length]; n.focus(); pick(n); } };
   });
-  ends.sort((a, b) => a.y - b.y); for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
-  ends.forEach(e => g += `<text x="${e.x + 10}" y="${e.y + 4}" class="val">${CO[e.k].name}</text>`);
-  lg.innerHTML = keys.length > 1 ? keys.map(k => `<span><span class="dot" style="background:${col(k)}"></span>${CO[k].name}</span>`).join('') : '';
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="회사별 일별 새 조회수">${g}</svg>`;
-}
-function renderBars() {
-  const el = document.getElementById('bars');
-  const L = items().filter(i => i.kind === 'product' || i.kind === 'free').map(i => ({i, v: m(last, i.id, 'views')}));
-  if (!L.length || !last) { el.innerHTML = '<div class="empty">아직 수집된 값이 없습니다.</div>'; return; }
-  L.sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
-  const rowH = 26, W = 1100, lw = 300, H = L.length * rowH + 8;
-  const max = Math.max(1, ...L.map(r => r.v || 0));
-  let g = '';
-  L.forEach((r, j) => {
-    const yy = j * rowH + 4, w = r.v ? Math.max(3, (W - lw - 70) * r.v / max) : 0;
-    const name = r.i.name.length > 30 ? r.i.name.slice(0, 29) + '…' : r.i.name;
-    g += `<text x="${lw - 10}" y="${yy + 15}" text-anchor="end">${name}</text>`;
-    if (w) g += `<path d="M${lw} ${yy + 4} h${w - 4} a4 4 0 0 1 4 4 v8 a4 4 0 0 1 -4 4 h-${w - 4} z" fill="${col(r.i.co)}"/>`;
-    g += `<text x="${lw + w + 6}" y="${yy + 15}" class="val">${r.v == null ? '—' : fmt(r.v)}</text>`;
-    g += `<rect x="0" y="${yy}" width="${W}" height="${rowH}" fill="transparent" data-tip="<b>${r.i.name}</b><br>${CO[r.i.co].name} · ${r.i.platform}<br>누적 조회 ${fmt(r.v)} · 판매 ${fmt(m(last, r.i.id, 'sales'))}"/>`;
-  });
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="상품별 누적 조회수">${g}</svg>`;
-}
-function cell(id, f, money) {
-  const a = m(last, id, f), b = m(prev, id, f);
-  if (a == null) return '—';
-  const d = b != null && a !== b ? ` <span class="${a > b ? 'up' : 'down'}">(${a > b ? '+' : ''}${fmt(a - b)})</span>` : '';
-  return (money || '') + fmt(a) + d;
-}
-function renderTable() {
-  const L = items();
-  const head = '<tr><th>회사</th><th>플랫폼</th><th>상품·게시물</th><th class="num">가격</th><th class="num">조회</th><th class="num">판매</th><th class="num">매출</th><th class="num">다운로드</th><th class="num">좋아요·댓글·저장</th><th>메모</th></tr>';
-  const rows = L.map(i => {
-    const r = last && last.m[i.id] || {};
-    const money = i.cur === 'KRW' ? '₩' : i.cur === 'USD' ? '$' : '';
-    const price = i.price == null ? '' : i.price === 0 ? '무료' : money + fmt(i.price);
-    const react = ['likes', 'comments', 'saves'].map(f => m(last, i.id, f)); const rs = react.every(v => v == null) ? '—' : react.map(v => v == null ? '—' : fmt(v)).join(' · ');
-    const views = i.kind === 'pin' ? cell(i.id, 'impressions') : cell(i.id, 'views');
-    return `<tr><td><span class="dot" style="background:${col(i.co)}"></span> ${CO[i.co].name}</td><td><span class="tag">${i.platform}</span></td>
-      <td><a href="${i.url}" target="_blank" rel="noopener">${i.name}</a></td><td class="num">${price}</td><td class="num">${views}</td>
-      <td class="num">${i.kind === 'product' ? cell(i.id, 'sales') : '—'}</td><td class="num">${i.kind === 'product' ? cell(i.id, 'revenue', money) : '—'}</td>
-      <td class="num">${i.kind === 'free' ? cell(i.id, 'downloads') : '—'}</td><td class="num">${rs}</td><td>${(r.status || '') + (r.note ? ' ' + r.note : '')}</td></tr>`;
-  }).join('');
-  document.getElementById('tbl').innerHTML = head + rows;
-  document.getElementById('notes').innerHTML = (last ? last.notes : []).map(n => `<li>${n}</li>`).join('');
-}
-function render() {
-  document.getElementById('sub').textContent = last ? `기준일 ${last.date} · 수집 ${last.collectedAt || ''} · 생성 ${D.generated} · 수집 ${days.length}일치` : `아직 수집 전 · 생성 ${D.generated}`;
-  renderFilters(); renderKpis(); renderCos(); renderMatrix(); renderTrend(); renderBars(); renderTable();
-  document.getElementById('foot').textContent = '조회·판매는 각 플랫폼 화면의 누적 숫자입니다. 스마트스토어 매출은 원화, Gumroad·itch.io는 달러이며 서로 더하지 않습니다. Pinterest는 노출 수를 조회 칸에 적습니다.';
-}
-render();
+});
 </script>
 </body>
 </html>
